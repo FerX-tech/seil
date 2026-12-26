@@ -40,7 +40,7 @@ export const routeDone = (day) => {
 
 /* ---------- Logros: se calculan a partir de los resultados ---------- */
 
-const wins = (all) => Object.values(all).flatMap(Object.values).filter((r) => r.won).length;
+const wins = (all) => Object.values(all).flatMap((d) => GAMES.map((g) => d[g.id])).filter((r) => r?.won).length;
 const days = (all) => Object.keys(all);
 const some = (all, id, test) => Object.values(all).some((d) => d[id] && test(d[id]));
 
@@ -53,12 +53,13 @@ export const ACHIEVEMENTS = [
   { id: 'racha30', flag: 'marco', name: 'Lobo de mar', desc: 'Racha de 30 días', at: 30, value: bestStreak },
   { id: 'variado', flag: 'zulu', name: 'A todo trapo', desc: 'Juega a las 4 categorías en un día', at: 4,
     value: (all) => Math.max(0, ...Object.values(all).map((d) => Object.values(CATEGORIES).filter((c) => c.some((g) => d[g.id])).length)) },
-  { id: 'todos', flag: 'damero', name: 'Flota completa', desc: 'Juega los 18 retos de un día', at: 18, value: (all) => Math.max(0, ...Object.values(all).map((d) => Object.keys(d).length)) },
+  { id: 'todos', flag: 'damero', name: 'Flota completa', desc: 'Juega los 18 retos de un día', at: 18, value: (all) => Math.max(0, ...Object.values(all).map((d) => GAMES.filter((g) => d[g.id]).length)) },
   { id: 'gana10', flag: 'aspa', name: 'Marinero', desc: 'Supera 10 retos', at: 10, value: wins },
   { id: 'gana50', flag: 'rombo', name: 'Contramaestre', desc: 'Supera 50 retos', at: 50, value: wins },
   { id: 'gana200', flag: 'diana', name: 'Capitanía', desc: 'Supera 200 retos', at: 200, value: wins },
   { id: 'palabra3', flag: 'cuartos', name: 'Buen olfato', desc: 'Acierta la Palabra oculta en 3 intentos o menos', at: 1, value: (all) => Number(some(all, 'palabra', (r) => r.won && r.score <= 3)) },
   { id: 'limpio', flag: 'charlie', name: 'Sin una duda', desc: 'Resuelve Conexiones sin fallar', at: 1, value: (all) => Number(some(all, 'conexiones', (r) => r.won && r.score === 0)) },
+  { id: 'tormenta', flag: 'uniform', name: 'Cazatormentas', desc: 'Supera 5 olas en una Tormenta', at: 5, value: (all) => Math.max(0, ...Object.values(all).map((d) => d.tormenta?.score ?? 0)) },
   { id: 'pleno', flag: 'yankee', name: 'Pleno', desc: 'Acierta las 5 preguntas de la Trivia', at: 1, value: (all) => Number(some(all, 'trivia', (r) => r.score === 5)) },
 ];
 

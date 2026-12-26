@@ -15,7 +15,7 @@ const dark = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
 export function applyTheme() {
   const theme = values.theme === 'auto' ? (dark?.matches ? 'dark' : 'light') : values.theme;
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#07182a' : '#e6eef2';
+  document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#071a26' : '#efe6d2';
 }
 dark?.addEventListener('change', applyTheme);
 

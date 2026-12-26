@@ -1,6 +1,6 @@
 // Fecha, azar con semilla, guardado y rachas. Sin dependencias del DOM al importar.
 
-export const VERSION = 'BETA 1.2';
+export const VERSION = 'BETA 2.0';
 const LAUNCH = Date.UTC(2026, 11, 26); // el reto n.º 1
 const DAY = 864e5;
 const STORE_KEY = 'seil:v1';

@@ -1,37 +1,37 @@
 :root {
   color-scheme: light;
-  --agua: #e6eef2;
-  --lona: #fbfdfe;
-  --tinta: #0b2239;
-  --suave: #48606f;
-  --linea: #b7c7d1;
-  --azul: #0f4c9e;
-  --azul-texto: #0f4c9e;
-  --marca: #cfe0f3;
-  --amarillo: #ffcb1f;
-  --rojo: #c22620;
-  --gris: #6b7f8c;
-  --cuerda: #c9962f;
-  --hebra: #f3d48d;
-  --r: 6px;
-  --canto: #b7c7d1;
-  --azul-canto: #08306b;
+  --agua: #efe6d2;
+  --lona: #fffaee;
+  --tinta: #17283a;
+  --suave: #55646d;
+  --linea: #d8c9a2;
+  --azul: #0d5c75;
+  --azul-texto: #0d5c75;
+  --marca: #cfe6e4;
+  --amarillo: #f2b134;
+  --rojo: #b83a26;
+  --gris: #7f7a6e;
+  --cuerda: #b9822f;
+  --hebra: #efd08a;
+  --r: 12px;
+  --canto: #cdb98b;
+  --azul-canto: #083a4b;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --agua: #07182a;
-  --lona: #10283f;
-  --tinta: #e8f1f7;
-  --suave: #a3b8c7;
-  --linea: #31506b;
-  --azul: #1f62c2;
-  --azul-texto: #8dbdfa;
-  --marca: #1d446b;
-  --rojo: #ff8078;
-  --gris: #4a6072;
-  --cuerda: #b98526;
-  --canto: #06121f;
-  --azul-canto: #0d387a;
+  --agua: #071a26;
+  --lona: #102f41;
+  --tinta: #eef4ef;
+  --suave: #a7bcc4;
+  --linea: #2a5872;
+  --azul: #1b7f9a;
+  --azul-texto: #7fd3e3;
+  --marca: #1a4a5c;
+  --rojo: #ff8a75;
+  --gris: #55707c;
+  --cuerda: #c08f3e;
+  --canto: #041019;
+  --azul-canto: #0c4556;
 }
 
 * { box-sizing: border-box; }
@@ -90,8 +90,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .tools.start { justify-content: flex-start; }
 
 /* Inicio */
-.today { padding: 12px 0 28px; }
-.today h1::first-letter { text-transform: uppercase; }
 .rope { margin: 20px -16px 4px; }
 .rope svg { display: block; width: 100%; max-height: 130px; overflow: visible; }
 .strand { fill: none; stroke: var(--cuerda); stroke-width: 7; }
@@ -104,25 +102,6 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 .section-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
 .section-head span { color: var(--suave); }
-.games { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.game {
-  display: flex; align-items: center; gap: 14px; padding-right: 16px; min-height: 84px;
-  background: var(--lona); border-radius: var(--r); overflow: hidden; text-decoration: none;
-}
-.game { box-shadow: 0 3px 0 var(--canto); transition: transform .06s, box-shadow .06s; }
-.game:active { transform: translateY(3px); box-shadow: 0 0 0 var(--canto); }
-.game:focus-visible { outline-offset: 3px; }
-.flag { flex: none; width: 84px; height: 84px; border-right: 1px solid var(--linea); }
-.flag svg { display: block; width: 100%; height: 100%; }
-.info { flex: 1; min-width: 0; display: grid; padding: 10px 0; line-height: 1.35; }
-.info strong { font-size: 1.125rem; }
-.info span { color: var(--suave); }
-.status { padding: 6px 12px; border-radius: 4px; background: var(--azul); color: #fff; font-weight: 600; }
-.game.done .status { padding: 0; background: none; color: var(--suave); font-weight: 400; }
-.all-done { margin-top: 20px; display: grid; gap: 12px; justify-items: start; }
-.coming { margin-top: 36px; }
-.coming p { color: var(--suave); max-width: 60ch; }
-@media (min-width: 680px) { .games { grid-template-columns: 1fr 1fr; } }
 
 /* Página de juego */
 .stage { display: grid; justify-items: center; gap: 14px; }

@@ -30,40 +30,10 @@ main > section > h2 { margin-bottom: 10px; }
   .tabs a[aria-current] { background: var(--lona); }
   .tabs svg { width: 20px; height: 20px; }
 }
-.top #install { order: 2; }
-@media (max-width: 679px) { .top #install { margin-left: auto; } }
 
 /* Inicio */
 .full .knot { fill: var(--azul); }
 .full .knot-line { stroke: #fff; }
-.route .games { grid-template-columns: 1fr; padding: 0; }
-.route-text { color: var(--suave); margin-bottom: 12px; }
-.section-head { gap: 12px; }
-.chips { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 16px; padding: 2px 16px 6px; scrollbar-width: none; }
-.chip {
-  flex: none; min-height: 40px; padding: 4px 14px; cursor: pointer;
-  background: none; border: 1px solid var(--linea); border-radius: 20px;
-}
-.chip[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--agua); }
-.locker { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 14px; }
-@media (min-width: 680px) { .locker { grid-template-columns: repeat(6, 1fr); } }
-.locker-item { display: grid; gap: 8px; justify-items: center; text-align: center; text-decoration: none; font-size: .9375rem; line-height: 1.2; font-weight: 600; }
-.locker-flag {
-  position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: var(--r);
-  box-shadow: 0 0 0 1px var(--linea), 0 4px 0 1px var(--canto); transition: transform .06s, box-shadow .06s;
-}
-.locker-flag svg { display: block; width: 100%; height: 100%; border-radius: var(--r); }
-.locker-item:active .locker-flag { transform: translateY(4px); box-shadow: 0 0 0 1px var(--linea); }
-.locker-item.won svg, .locker-item.played svg { opacity: .45; }
-.badge {
-  position: absolute; right: -6px; top: -6px; width: 30px; height: 30px; display: grid; place-items: center;
-  border-radius: 50%; border: 3px solid var(--agua); background: var(--azul); color: #fff; font-size: .875rem; line-height: 1;
-}
-.badge.plain { background: var(--gris); }
-.badge.half { background: var(--amarillo); color: #0b2239; }
-.locker-empty { grid-column: 1 / -1; color: var(--suave); }
-.home-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
-.home-foot .hint { margin: 0; }
 
 /* Cabecera de juego */
 .game-head { display: flex; align-items: center; gap: 12px; padding: 10px 0 14px; }

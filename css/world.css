@@ -1,0 +1,220 @@
+/* Seil 2.0: la travesía. Va después de las demás hojas. */
+
+:root {
+  --r: 12px;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --carta: rgb(13 92 117 / .07);
+}
+:root[data-theme="dark"] { --carta: rgb(127 211 227 / .06); }
+/* La Tormenta es oscura sea cual sea el tema */
+:root:has(body[data-view="tormenta"]) {
+  color-scheme: dark;
+  --agua: #0a1420; --lona: #132536; --tinta: #eaf2f6; --suave: #a9bccb; --linea: #2c4a62;
+  --azul: #1b7f9a; --azul-texto: #7fd3e3; --canto: #050c14; --azul-canto: #0c4556; --marca: #1a4a5c; --carta: rgb(127 211 227 / .05);
+}
+
+html {
+  background-image: linear-gradient(var(--carta) 1px, transparent 1px), linear-gradient(90deg, var(--carta) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+body { position: relative; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+h1, h2, .brand, .port-name, .island-name { font-family: var(--serif); }
+h1 { font-size: 1.9rem; }
+h2 { font-size: 1.25rem; }
+main.enter { animation: enter .28s ease-out; }
+@keyframes enter { from { opacity: 0; transform: translateY(10px); } }
+.section-head { gap: 12px; }
+.soft { color: var(--suave); }
+.lead { color: var(--suave); margin-bottom: 18px; max-width: 60ch; }
+.panel { background: var(--lona); border: 1px solid var(--linea); border-radius: 18px; padding: 16px; box-shadow: 0 4px 0 var(--canto); }
+.result { border: 1px solid var(--linea); box-shadow: 0 4px 0 var(--canto); }
+.btn.big { margin-top: 4px; min-height: 56px; font-size: 1.0625rem; }
+
+/* Cabecera */
+.brand { display: inline-flex; align-items: center; gap: 8px; }
+.brand svg { width: 30px; height: 30px; flex: none; }
+.head-links { margin-left: auto; display: flex; gap: 8px; }
+.icon-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 11px;
+  border-radius: 999px; background: var(--lona); border: 1px solid var(--linea); text-decoration: none; font-size: .875rem; font-weight: 600;
+}
+.icon-link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-link[aria-current] { background: var(--azul); border-color: var(--azul); color: #fff; }
+@media (min-width: 680px) { .head-links { margin-left: 4px; } }
+/* En la travesía la cabecera flota sobre el cielo */
+body[data-view="travesia"] .top { position: absolute; top: env(safe-area-inset-top); left: 16px; right: 16px; z-index: 3; color: #fff; }
+body[data-view="travesia"] .brand { text-shadow: 0 1px 8px rgb(0 0 0 / .5); }
+body[data-view="travesia"] .icon-link { background: rgb(4 18 36 / .42); border-color: rgb(255 255 255 / .25); color: #fff; }
+@media (min-width: 680px) {
+  body[data-view="travesia"] .top { top: calc(env(safe-area-inset-top) + 8px); left: 28px; right: 28px; }
+  body[data-view="travesia"] .tabs a { background: rgb(4 18 36 / .42); color: #fff; }
+  body[data-view="travesia"] .tabs a[aria-current] { background: #fff; color: #0b3550; }
+}
+
+/* ---------- El mar animado ---------- */
+.sea-scene { display: block; width: 100%; height: 100%; }
+.wave { animation: drift 8s linear infinite; }
+.wave.w2 { animation-duration: 5.5s; }
+.wave.w3 { animation-duration: 3.8s; }
+.mood-storm .wave { animation-duration: 2.4s; }
+.mood-storm .wave.w3 { animation-duration: 1.6s; }
+@keyframes drift { to { transform: translateX(-50px); } }
+.bob { animation: bob 4.2s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: rotate(-2deg); } 50% { transform: translateY(3px) rotate(2deg); } }
+.mood-storm .bob { animation: pitch 1.8s ease-in-out infinite; }
+@keyframes pitch { 0%, 100% { transform: translateY(-5px) rotate(-8deg); } 50% { transform: translateY(6px) rotate(7deg); } }
+.pennant { animation: flap 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: right center; }
+@keyframes flap { 50% { transform: skewY(7deg) scaleX(.88); } }
+.star { animation: twinkle 3s ease-in-out infinite; }
+@keyframes twinkle { 50% { opacity: .2; } }
+.cloud { animation: cloud 40s ease-in-out infinite alternate; }
+@keyframes cloud { to { transform: translateX(42px); } }
+.beam { opacity: .15; animation: beam 5s ease-in-out infinite; }
+@keyframes beam { 50% { opacity: .4; } }
+.rain { animation: rain .5s linear infinite; }
+@keyframes rain { to { transform: translate(-14px, 40px); } }
+.flash { opacity: 0; animation: flash 7s linear infinite; }
+@keyframes flash { 0%, 88% { opacity: 0; } 89% { opacity: .7; } 90% { opacity: 0; } 93% { opacity: .4; } 95%, 100% { opacity: 0; } }
+
+/* ---------- Travesía ---------- */
+.hero { position: relative; height: clamp(310px, 52vh, 430px); margin: 0 -16px 18px; overflow: hidden; border-radius: 0 0 28px 28px; color: #fff; background: #0c5074; }
+@media (min-width: 680px) { .hero { margin: 8px 0 18px; border-radius: 26px; } }
+.hero-art { position: absolute; inset: 0; }
+.hero-text { position: absolute; top: 72px; left: 20px; right: 20px; line-height: 1.3; text-shadow: 0 1px 10px rgb(0 0 0 / .55); }
+.hero-text h1 { font-size: 2.3rem; overflow-wrap: anywhere; }
+.hero-date::first-letter { text-transform: uppercase; }
+.fairway { position: relative; height: 10px; margin: 46px 24px 8px; border-radius: 9px; background: repeating-linear-gradient(90deg, var(--linea) 0 8px, transparent 8px 14px); }
+.fairway i { position: absolute; inset: 0 auto 0 0; border-radius: 9px; background: linear-gradient(90deg, var(--cuerda), var(--amarillo)); }
+.fairway b { position: absolute; bottom: 3px; width: 52px; translate: -50% 0; }
+.fairway b svg { display: block; width: 100%; }
+.fairway-ends { display: flex; justify-content: space-between; gap: 12px; font-size: .875rem; color: var(--suave); }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0 0; padding-top: 12px; border-top: 1px dashed var(--linea); text-align: center; }
+.stats dt { color: var(--suave); font-size: .875rem; }
+.stats dd { margin: 0; font: 700 1.3rem var(--serif); }
+.today > .soft { margin-bottom: 10px; }
+.today .btn.big { margin-top: 12px; }
+.home-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.home-foot .hint { margin: 0; }
+
+/* ---------- Islas ---------- */
+.islands { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.island { position: relative; display: grid; justify-items: center; gap: 2px; padding: 2px 2px 8px; border-radius: 16px; text-align: center; text-decoration: none; }
+.island-art { position: relative; display: block; width: 100%; max-width: 128px; transition: transform .14s; }
+.island-art svg { display: block; width: 100%; overflow: visible; }
+.island:hover .island-art { transform: translateY(-4px); }
+.island:active .island-art { transform: translateY(2px); }
+.island-name { font-weight: 700; font-size: .9375rem; line-height: 1.15; }
+.foam { fill: rgb(255 255 255 / .28); }
+.sand { fill: #edd193; stroke: #c6a35c; stroke-width: 1.2; }
+.grass { fill: #94bd72; }
+.won .grass { fill: #3f9a57; }
+.played .sand { fill: #cdc3a8; stroke: #a69c80; }
+.played .grass { fill: #9aa58d; }
+.pole { fill: none; stroke: #5d3b1f; stroke-width: 3; stroke-linecap: round; }
+.knob { fill: #f2b134; }
+.trunk { fill: none; stroke: #7a5230; stroke-width: 3.6; stroke-linecap: round; }
+.leaves path { fill: #247a46; }
+.flutter { animation: flutter 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+.island:nth-child(2n) .flutter { animation-delay: -1.3s; }
+@keyframes flutter { 50% { transform: skewY(5deg) scaleX(.93); } }
+.played .flutter { filter: grayscale(.85); opacity: .8; }
+.isle-mark, .compass { position: absolute; top: 2%; display: grid; place-items: center; }
+.isle-mark { right: 2%; width: 28px; height: 28px; border-radius: 50%; background: var(--azul); color: #fff; border: 2.5px solid #fff; font-size: .875rem; line-height: 1; }
+.isle-mark.half { background: var(--amarillo); color: #0b2239; }
+.isle-mark.lost { background: var(--gris); }
+.compass { left: 2%; color: #ffd34d; font-size: 1.5rem; text-shadow: 0 1px 2px rgb(0 0 0 / .5); }
+
+.region, .islands.trio {
+  border-radius: 22px; color: #fff; padding: 14px 8px 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='24'%3E%3Cpath d='M0 12q7.5-7 15 0t15 0 15 0 15 0' fill='none' stroke='%23fff' stroke-opacity='.12' stroke-width='2'/%3E%3C/svg%3E"), linear-gradient(180deg, var(--mar1, #2a8db2), var(--mar2, #125b84));
+}
+.region { margin-bottom: 18px; }
+.region .section-head { padding: 0 8px; }
+.region .section-head span { color: rgb(255 255 255 / .85); }
+.region.r1 { --mar1: #2f7fc0; --mar2: #154a8c; }
+.region.r2 { --mar1: #207f86; --mar2: #0c4a5c; }
+.region.r3 { --mar1: #6a5aa0; --mar2: #2f2f6b; }
+.island-name { text-shadow: 0 1px 3px rgb(0 0 0 / .35); }
+:root[data-theme="dark"] .region, :root[data-theme="dark"] .islands.trio { filter: brightness(.82); }
+@media (min-width: 680px) {
+  .region .islands { grid-template-columns: repeat(6, 1fr); }
+  .region .islands li:nth-child(even) { margin-top: 18px; }
+}
+@media (max-width: 679px) { .region .islands li:nth-child(3n+2) { margin-top: 18px; } }
+
+/* ---------- Carta de navegación ---------- */
+.chart { list-style: none; margin: 0; padding: 0; position: relative; }
+.chart::before { content: ""; position: absolute; top: 14px; bottom: 14px; left: 27px; border-left: 4px dashed var(--cuerda); opacity: .55; }
+.port { position: relative; display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 10px; padding: 7px 0; }
+.port:nth-child(even) .panel { margin-left: 24px; }
+.pin { position: relative; z-index: 1; width: 58px; height: 58px; display: grid; place-items: center; }
+.pin::after { content: ""; width: 24px; height: 24px; border-radius: 50%; background: var(--linea); border: 4px solid var(--agua); }
+.past .pin::after { background: var(--cuerda); }
+.next .pin::after { background: var(--lona); border-color: var(--cuerda); }
+.here .pin::after { content: none; }
+.pin svg { width: 62px; }
+.port .panel { display: grid; padding: 10px 14px; box-shadow: 0 3px 0 var(--canto); }
+.port.far .panel { opacity: .65; }
+.port.here .panel { border: 2px solid var(--amarillo); }
+.port-name { font-size: 1.0625rem; }
+.gift { font-size: .9375rem; font-weight: 600; color: var(--azul-texto); }
+.gift-flags { display: flex; flex-wrap: wrap; justify-content: inherit; gap: 6px; margin-top: 6px; }
+.gift-flags svg { width: 28px; height: 28px; border-radius: 4px; box-shadow: 0 0 0 1px var(--linea); }
+.log-entries { list-style: none; margin: 0; padding: 0; }
+.log-entries li { border-left: 3px solid var(--cuerda); padding: 0 0 14px 14px; }
+.log-entries p { color: var(--suave); }
+
+/* ---------- Astillero ---------- */
+.yard-art, .storm-art { position: relative; inset: auto; height: 230px; margin: 0 -16px 14px; overflow: hidden; border-radius: 0 0 24px 24px; }
+@media (min-width: 680px) { .yard-art, .storm-art { margin: 0 0 16px; border-radius: 24px; height: 270px; } }
+.name-field { display: grid; gap: 6px; max-width: 360px; margin-bottom: 24px; }
+.name-field label { font-weight: 600; }
+.name-field input { min-height: 50px; width: 100%; padding: 8px 14px; font: 600 1.2rem var(--serif); color: var(--tinta); background: var(--lona); border: 2px solid var(--linea); border-radius: var(--r); }
+.options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.options-grid.hulls { grid-template-columns: repeat(3, 1fr); }
+.options-grid.sails { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.option-card {
+  display: grid; justify-items: center; align-content: start; gap: 4px; padding: 10px 6px; text-align: center; font-weight: 600; cursor: pointer;
+  background: var(--lona); border: 2px solid var(--linea); border-radius: 14px; box-shadow: 0 3px 0 var(--canto);
+}
+.option-card[aria-pressed="true"] { border-color: var(--azul); background: var(--marca); box-shadow: 0 3px 0 var(--azul-canto); }
+.option-card.locked { cursor: default; opacity: .55; box-shadow: none; }
+.locked .option-art { filter: grayscale(1); }
+.option-card small { font-weight: 400; font-size: .75rem; line-height: 1.25; color: var(--suave); }
+.option-art { display: grid; justify-items: center; width: 100%; }
+.ships .option-art svg { width: 100%; max-width: 112px; }
+.hulls .option-art i { display: block; width: 46px; height: 46px; border-radius: 50%; border: 3px solid rgb(0 0 0 / .22); }
+.sails .option-card { padding: 4px; aspect-ratio: 1; align-content: center; }
+.sails .option-art svg { display: block; width: 100%; border-radius: 6px; }
+@media (min-width: 680px) {
+  .options-grid.ships { grid-template-columns: repeat(4, 1fr); }
+  .options-grid.hulls { grid-template-columns: repeat(6, 1fr); }
+  .options-grid.sails { grid-template-columns: repeat(9, 1fr); }
+}
+
+/* ---------- Tormenta ---------- */
+.hud { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 0; font-weight: 600; }
+.hud strong { font: 700 1.3rem var(--serif); }
+.buoys { display: inline-flex; gap: 4px; }
+.buoy { width: 26px; height: 26px; }
+.buoy.gone { filter: grayscale(1); opacity: .25; }
+.tide-time { margin-left: auto; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.tide-time.low { color: #ff8a75; }
+.tide { height: 10px; margin-bottom: 10px; overflow: hidden; border-radius: 9px; background: var(--linea); }
+.tide i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #2d9fc4, #e4572e); transition: width .25s linear; }
+.wave-title { margin-bottom: 10px; text-align: center; font-size: 1.4rem; }
+.wave-card { display: grid; justify-items: center; gap: 10px; margin-top: 14px; padding: 28px 18px; text-align: center; }
+.wave-card .btn.big { min-width: 220px; }
+
+/* ---------- Puertos y premios ---------- */
+.earned { font: 700 1.3rem var(--serif); color: var(--azul-texto); animation: pop .5s .25s backwards; }
+@keyframes pop { from { opacity: 0; transform: scale(.4); } }
+.arrival { width: min(calc(100vw - 32px), 420px); padding: 0; overflow: auto; border: 1px solid var(--linea); border-radius: 22px; background: var(--agua); color: var(--tinta); }
+.arrival::backdrop { background: rgb(4 14 26 / .68); }
+.arrival[open] { animation: pop .35s ease-out; }
+.arrival-art { height: 190px; }
+.arrival-text { display: grid; justify-items: center; gap: 8px; padding: 16px 20px 20px; text-align: center; }
+.arrival h2 { font-size: 1.7rem; }
+.arrival ul { list-style: none; margin: 0; padding: 0; font-weight: 700; color: var(--azul-texto); }
+.arrival .gift-flags { justify-content: center; }
+.step-sea { width: 100%; height: 150px; overflow: hidden; border-radius: 14px; }

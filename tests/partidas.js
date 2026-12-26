@@ -8,7 +8,7 @@ const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const all = (s) => [...document.querySelectorAll(`.stage ${s}`)];
 const btn = (text) => all('button').find((b) => b.textContent === text && !b.disabled);
 
-const play = {
+export const play = {
   palabra(m, day, n) { for (const c of m.wordFor(n)) btn(c).click(); btn('Enviar').click(); },
   conexiones(m, day, n, rng) { for (const g of m.generate(n, rng).groups) { g.words.forEach((w) => btn(w).click()); btn('Comprobar').click(); } },
   anagrama(m, day, n, rng) { for (const p of m.generate(n, rng)) for (const c of p.target) all('.tray button').find((b) => b.textContent === c && !b.disabled).click(); },

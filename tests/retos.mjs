@@ -25,6 +25,8 @@ import * as cabos from '../js/games/cabos.js';
 import * as secuencia from '../js/games/secuencia.js';
 import { FLAGS } from '../js/flags.js';
 import { GAMES, routeOf } from '../js/catalog.js';
+import { HULLS, PORTS, SHIPS, miles, voyage } from '../js/voyage.js';
+import { TIDE, queue, tideFor } from '../js/storm.js';
 
 export function run() {
   const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
@@ -48,6 +50,20 @@ export function run() {
   assert(new Set(GAMES.map((g) => g.id)).size === 18 && new Set(GAMES.map((g) => g.flag)).size === 18, 'juegos o banderas repetidos');
   assert(GAMES.every((g) => FLAGS[g.flag] && g.tutorial.length >= 3), 'juego sin bandera o tutorial');
   assert(codigo.score([0, 1, 2, 3], [0, 2, 1, 5]).exact === 1 && codigo.score([0, 1, 2, 3], [0, 2, 1, 5]).near === 2, 'marcas de Código secreto');
+
+  assert(PORTS.every((p, k) => !k || p.at > PORTS[k - 1].at) && PORTS[0].at === 0, 'puertos desordenados');
+  const gifts = (kind) => PORTS.flatMap((p) => p.give[kind] ?? []);
+  assert(gifts('sails').length === Object.keys(FLAGS).length && new Set(gifts('sails')).size === gifts('sails').length && gifts('sails').every((f) => FLAGS[f]), 'velas sin repartir');
+  assert(Object.keys(SHIPS).every((s) => gifts('ships').includes(s)) && Object.keys(HULLS).every((h) => gifts('hulls').includes(h)), 'barco o casco inalcanzable');
+  assert(miles({}) === 0, 'millas sin jugar');
+  const two = { '2027-01-01': { palabra: { won: true, score: 1 } }, '2027-01-02': { sudoku: { won: false, score: 1 }, tormenta: { won: true, score: 30 } } };
+  const extra = Object.entries(two).filter(([d, g]) => routeOf(d).every((x) => g[x.id])).length * 15;
+  assert(miles(two) === 1 + 10 + 2 + 4 + 50 + extra, `millas mal contadas: ${miles(two)}`);
+  assert(voyage(0).index === 0 && voyage(40).index === 1 && voyage(39).left === 1 && voyage(999999).next === null, 'puertos por millas');
+  assert(Object.keys(TIDE).every((id) => GAMES.some((g) => g.id === id)), 'juego de tormenta inexistente');
+  const q = queue(rngFrom('t'));
+  assert(q.length === 80 && q.every((id, k) => TIDE[id] && id !== q[k - 1]), 'olas repetidas seguidas');
+  assert(tideFor('trivia', 1) === TIDE.trivia && tideFor('trivia', 50) === Math.round(TIDE.trivia * 0.6), 'marea');
 
   for (let i = 0; i < 1000; i++) {
     const day = shiftDay('2026-12-26', i);

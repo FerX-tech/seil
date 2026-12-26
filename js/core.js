@@ -1,6 +1,6 @@
 // Fecha, azar con semilla, guardado y rachas. Sin dependencias del DOM al importar.
 
-export const VERSION = 'BETA 1.0';
+export const VERSION = 'BETA 1.2';
 const LAUNCH = Date.UTC(2026, 11, 26); // el reto n.º 1
 const DAY = 864e5;
 const STORE_KEY = 'seil:v1';
@@ -57,7 +57,7 @@ function load() {
   try {
     memory = JSON.parse(localStorage.getItem(STORE_KEY));
   } catch { /* sin almacenamiento: se juega igual, pero no se guarda */ }
-  memory = { results: {}, progress: {}, ...(memory || {}) };
+  memory = { results: {}, progress: {}, seen: [], ...(memory || {}) };
   return memory;
 }
 
@@ -68,6 +68,9 @@ function persist() {
 }
 
 export const getResult = (day, id) => load().results[day]?.[id] ?? null;
+
+export const allResults = () => load().results;
+export const resultsOf = (day) => load().results[day] ?? {};
 
 export function setResult(day, id, result) {
   const s = load();
@@ -82,6 +85,58 @@ export function setProgress(day, id, value) {
   // Las partidas a medias de otros días ya no se pueden retomar.
   for (const key of Object.keys(s.progress)) if (key !== day) delete s.progress[key];
   (s.progress[day] ??= {})[id] = value;
+  persist();
+}
+
+export const hasSeen = (id) => load().seen.includes(id);
+
+export function markSeen(id) {
+  if (hasSeen(id)) return;
+  load().seen.push(id);
+  persist();
+}
+
+export function forgetTutorials() {
+  const s = load();
+  s.seen = s.seen.filter((x) => x === 'inicio' || x === VERSION);
+  persist();
+}
+
+/** Resultados para la cuenta: los de hace más de un mes, sin los textos, para que ocupen poco. */
+export function exportResults() {
+  const recent = shiftDay(dayKey(), -30);
+  return Object.fromEntries(Object.entries(load().results).sort(([a], [b]) => (a < b ? -1 : 1)).map(([day, games]) => [day,
+    Object.fromEntries(Object.entries(games).sort(([a], [b]) => (a < b ? -1 : 1)).map(([id, r]) => [id,
+      day >= recent ? { won: r.won, score: r.score, title: r.title, detail: r.detail, share: r.share } : { won: r.won, score: r.score }]))]));
+}
+
+/** Suma otros resultados. Si un reto está en los dos sitios, vale el de fuera, salvo con keepLocal. */
+export function mergeResults(remote, keepLocal = false) {
+  const s = load();
+  for (const [day, games] of Object.entries(remote)) {
+    s.results[day] = keepLocal ? { ...games, ...s.results[day] } : { ...s.results[day], ...games };
+  }
+  persist();
+}
+
+/** Deja solo lo que tiene forma de resultado: una copia puede venir de cualquier sitio. */
+export function sanitizeResults(data) {
+  const out = {};
+  for (const [day, games] of Object.entries(data ?? {})) {
+    if (!/^20\d\d-\d\d-\d\d$/.test(day) || day > dayKey() || !games) continue;
+    for (const [id, r] of Object.entries(games)) {
+      if (!/^[a-z]{3,12}$/.test(id) || typeof r?.won !== 'boolean' || !Number.isFinite(r.score)) continue;
+      const text = (k) => String(r[k] ?? '').slice(0, 400);
+      (out[day] ??= {})[id] = { won: r.won, score: r.score, title: text('title') || (r.won ? 'Superado' : 'Jugado'), detail: text('detail'), share: text('share') };
+    }
+  }
+  return out;
+}
+
+export function clearResults() {
+  const s = load();
+  s.results = {};
+  s.progress = {};
   persist();
 }
 
@@ -113,17 +168,22 @@ export const lastDays = (today, n) =>
     return { key, played: played(key) };
   });
 
-export function gameStats(id) {
+export function gameStats({ id, higher }) {
   const all = Object.values(load().results).map((d) => d[id]).filter(Boolean);
   const wins = all.filter((r) => r.won);
   return {
     played: all.length,
     won: wins.length,
-    best: wins.length ? Math.min(...wins.map((r) => r.score)) : null,
+    best: wins.length ? (higher ? Math.max : Math.min)(...wins.map((r) => r.score)) : null,
   };
 }
 
 /* ---------- Utilidades de interfaz ---------- */
+
+export const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/** El teclado del juego no debe responder con atajos ni con una ventana abierta. */
+export const ignoreKeys = (e) => e.ctrlKey || e.metaKey || e.altKey || !!document.querySelector('dialog[open]');
 
 export const clock = (ms) => {
   const s = Math.max(0, Math.round(ms / 1000));
@@ -143,12 +203,45 @@ export function el(tag, props = {}, ...children) {
   return node;
 }
 
+/** Deslizar sobre botones con dedo o ratón. Con teclado, cada pulsación es un toque suelto. */
+export function drag(box, cells, { start, over, end }) {
+  let last = -1, px = 0, py = 0;
+  const at = (x, y) => cells.indexOf(document.elementFromPoint(x, y)?.closest('button'));
+  box.addEventListener('pointerdown', (e) => {
+    const i = e.button ? -1 : at(e.clientX, e.clientY);
+    if (i < 0) return;
+    last = i;
+    px = e.clientX;
+    py = e.clientY;
+    try { box.setPointerCapture(e.pointerId); } catch { /* puntero ya soltado */ }
+    start(i);
+  });
+  box.addEventListener('pointermove', (e) => {
+    if (last < 0) return;
+    // Un gesto rápido llega a saltos: se recorre la línea para no dejar casillas sin tocar.
+    const x0 = px, y0 = py, steps = Math.max(1, Math.ceil(Math.hypot(e.clientX - x0, e.clientY - y0) / 8));
+    for (let k = 1; k <= steps; k++) {
+      const i = at(x0 + ((e.clientX - x0) * k) / steps, y0 + ((e.clientY - y0) * k) / steps);
+      if (i >= 0 && i !== last) { last = i; over(i); }
+    }
+    px = e.clientX;
+    py = e.clientY;
+  });
+  for (const type of ['pointerup', 'pointercancel']) {
+    box.addEventListener(type, () => { if (last >= 0) { last = -1; end(); } });
+  }
+  box.addEventListener('click', (e) => {
+    const i = e.detail === 0 ? cells.indexOf(e.target.closest('button')) : -1;
+    if (i >= 0) { start(i); end(); }
+  });
+}
+
 /** Cronómetro que solo cuenta mientras la página está a la vista. */
 export function stopwatch(initial, onTick) {
   let total = initial, last = null, id = null;
   const tick = () => {
     const now = performance.now();
-    if (last != null && !document.hidden) total += now - last;
+    if (last != null && !document.hidden && !document.querySelector('dialog[open]')) total += now - last;
     last = now;
     onTick(total);
   };

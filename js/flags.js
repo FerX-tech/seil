@@ -17,6 +17,15 @@ export const FLAGS = {
   disco: { name: 'disco negro', art: r(0, 0, 24, 24, Y) + `<circle cx="12" cy="12" r="6.5" fill="${K}"/>` },
   cuartos: { name: 'cuartos amarillos y negros', art: r(0, 0, 24, 24, Y) + r(12, 0, 12, 12, K) + r(0, 12, 12, 12, K) },
   franjas: { name: 'tres franjas verticales', art: r(0, 0, 8, 24, R) + r(8, 0, 8, 24, W) + r(16, 0, 8, 24, B) },
+  // Desde aquí, las de la 1.2. Parejas solo usa las 10 anteriores.
+  charlie: { name: 'franjas horizontales', art: r(0, 0, 24, 24, B) + r(0, 5, 24, 14, W) + r(0, 9, 24, 6, R) },
+  yankee: { name: 'bandas en diagonal', art: r(0, 0, 24, 24, Y) + p('M0 0h6L0 6zM12 0h6L0 18v-6zM24 0v6L6 24H0zM24 12v6l-6 6h-6zM24 24', R) },
+  zulu: { name: 'cuatro triángulos', art: p('M0 0h24L12 12z', Y) + p('M24 0v24L12 12z', B) + p('M0 24h24L12 12z', R) + p('M0 0v24l12-12z', K) },
+  esquina: { name: 'esquina azul', art: r(0, 0, 24, 24, W) + p('M0 0h24L0 24z', B) + r(0, 0, 8, 8, Y) },
+  uniform: { name: 'cuartos rojos y blancos', art: r(0, 0, 24, 24, W) + r(0, 0, 12, 12, R) + r(12, 12, 12, 12, R) },
+  romeo: { name: 'cruz amarilla', art: r(0, 0, 24, 24, R) + r(9, 0, 6, 24, Y) + r(0, 9, 24, 6, Y) },
+  golf: { name: 'franjas amarillas y azules', art: r(0, 0, 24, 24, Y) + [4, 12, 20].map((x) => r(x, 0, 4, 24, B)).join('') },
+  diana: { name: 'diana roja', art: r(0, 0, 24, 24, W) + `<circle cx="12" cy="12" r="10" fill="${R}"/><circle cx="12" cy="12" r="6.5" fill="${W}"/><circle cx="12" cy="12" r="3" fill="${R}"/>` },
 };
 
 export const flagSVG = (id) =>

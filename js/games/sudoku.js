@@ -1,4 +1,4 @@
-import { clock, el, shuffle, stopwatch } from '../core.js';
+import { clock, el, ignoreKeys, shuffle, stopwatch } from '../core.js';
 
 const N = 6;
 const rowOf = (i) => Math.floor(i / N);
@@ -45,12 +45,22 @@ export function generate(rng) {
   return { puzzle, solution };
 }
 
+const demo = (text, cols) => `<div class="sudoku demo-grid" style="--cols:${cols}">${text.split(' ').map((c) => {
+  const cls = c.endsWith('!') ? 'selected' : c.endsWith('?') ? 'bad' : 'given';
+  const v = c.replace(/[!?_]/, '');
+  return `<span class="cell ${cls}">${v.includes(',') ? `<small>${v.replace(',', ' ')}</small>` : v}</span>`;
+}).join('')}</div>`;
+
 export default {
   id: 'sudoku',
   name: 'Sudoku mini',
   flag: 'damero',
   desc: 'Completa la cuadrícula de 6×6.',
-  help: 'Cada fila, cada columna y cada caja de 2×3 lleva los números del 1 al 6 sin repetir. Toca una casilla y luego un número. Con Notas apuntas posibilidades. Los números repetidos se marcan en rojo.',
+  tutorial: [
+    { text: 'Cada caja de 2×3 lleva los números del 1 al 6 sin repetir. Aquí falta el 4.', art: demo('2 6 5 3 1 _', 3) },
+    { text: 'Lo mismo pasa en cada fila y en cada columna. Toca una casilla y luego un número.', art: demo('2 6 5 4! 3 1', 6) },
+    { text: 'Un número repetido se marca en rojo. Con Notas apuntas posibilidades en pequeño.', art: demo('2? 6 5 1,4 3 2?', 6) },
+  ],
   best: clock,
 
   mount(root, ctx) {
@@ -60,6 +70,7 @@ export default {
     let done = !!ctx.result;
     let selected = puzzle.indexOf(0);
     let noting = false;
+    const history = [];
 
     const time = el('span', { class: 'meter' }, clock(ctx.progress?.ms ?? 0));
     const save = () => ctx.save({ grid, notes, ms: watch.ms });
@@ -73,8 +84,19 @@ export default {
     const pad = el('div', { class: 'pad' },
       [1, 2, 3, 4, 5, 6].map((v) => el('button', { type: 'button', class: 'btn num', onclick: () => enter(v) }, String(v))));
     const tools = el('div', { class: 'tools' }, noteBtn,
-      el('button', { type: 'button', class: 'btn', onclick: () => enter(0) }, 'Borrar'));
+      el('button', { type: 'button', class: 'btn', onclick: () => enter(0) }, 'Borrar'),
+      el('button', { type: 'button', class: 'btn', onclick: undo }, 'Deshacer'));
     root.append(time, board, pad, tools);
+
+    function undo() {
+      const last = history.pop();
+      if (!last || done) return;
+      grid.splice(0, grid.length, ...last.grid);
+      notes.splice(0, notes.length, ...last.notes);
+      selected = last.selected;
+      save();
+      paint();
+    }
 
     function toggleNotes() {
       noting = !noting;
@@ -94,12 +116,15 @@ export default {
           `Fila ${rowOf(i) + 1}, columna ${colOf(i) + 1}: ${v || (notes[i].length ? `notas ${notes[i].join(', ')}` : 'vacía')}${bad ? ', repetido' : ''}`);
         b.disabled = done;
       });
+      // Se atenúan los números que ya están puestos 6 veces.
+      [...pad.children].forEach((b, k) => b.classList.toggle('spent', grid.filter((v) => v === k + 1).length >= N));
       pad.hidden = tools.hidden = done;
       time.hidden = done;
     }
 
     function enter(v) {
       if (done || puzzle[selected]) return;
+      history.push({ grid: [...grid], notes: [...notes], selected });
       if (v && noting) {
         if (grid[selected]) return;
         const set = notes[selected];
@@ -123,7 +148,7 @@ export default {
     }
 
     function onKey(e) {
-      if (done || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (done || ignoreKeys(e)) return;
       const move = { ArrowUp: -N, ArrowDown: N, ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (move) {
         const to = selected + move;

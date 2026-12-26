@@ -1,20 +1,27 @@
-import { clock, el, shuffle, stopwatch } from '../core.js';
+import { clock, el, plural, shuffle, stopwatch } from '../core.js';
 import { FLAGS, flagSVG } from '../flags.js';
+import { fx } from '../settings.js';
 
 const PAIRS = 8;
 const LIMIT = 90_000;
 
 export function deal(rng) {
-  const chosen = shuffle(Object.keys(FLAGS), rng).slice(0, PAIRS);
+  const chosen = shuffle(Object.keys(FLAGS).slice(0, 10), rng).slice(0, PAIRS);
   return shuffle([...chosen, ...chosen], rng);
 }
+
+const demo = (ids) => `<div class="cards">${ids.map((id) => `<span class="card ${id ? 'up' : ''}">${id ? `<span class="face">${flagSVG(id)}</span>` : ''}</span>`).join('')}</div>`;
 
 export default {
   id: 'parejas',
   name: 'Parejas',
   flag: 'mitades',
   desc: 'Empareja las banderas en 90 segundos.',
-  help: 'Destapa dos cartas. Si las banderas son iguales, se quedan a la vista. El tiempo empieza con la primera carta y tienes 90 segundos para encontrar las 8 parejas.',
+  tutorial: [
+    { text: 'Destapa dos cartas y recuerda qué bandera hay en cada una.', art: demo(['rombo', 'aspa', null, null]) },
+    { text: 'Si son iguales, se quedan a la vista. Si no, se vuelven a tapar.', art: demo(['rombo', null, 'rombo', null]) },
+    { text: 'Encuentra las 8 parejas en 90 segundos. El tiempo empieza con la primera carta.', art: '<span class="meter">1:30</span>' },
+  ],
   best: clock,
 
   mount(root, ctx) {
@@ -68,7 +75,7 @@ export default {
         if (deck[open[0]] === deck[open[1]]) {
           found.add(deck[i]);
           open = [];
-          if (found.size === PAIRS) end(true);
+          if (found.size === PAIRS) end(true); else fx('good');
         } else hideId = setTimeout(() => { hide(); paint(); }, 900);
         save();
       }
@@ -84,8 +91,8 @@ export default {
         won,
         score: won ? Math.round(watch.ms) : found.size,
         title: won ? '¡Todas emparejadas!' : 'Se acabó el tiempo',
-        detail: won ? `${clock(watch.ms)} y ${turns} intentos.` : `Encontraste ${found.size} de ${PAIRS} parejas.`,
-        share: won ? `${clock(watch.ms)}, ${turns} intentos` : `${found.size}/${PAIRS} parejas`,
+        detail: won ? `${clock(watch.ms)} y ${plural(turns, 'intento', 'intentos')}.` : `Encontraste ${found.size} de ${PAIRS} parejas.`,
+        share: won ? `${clock(watch.ms)}, ${plural(turns, 'intento', 'intentos')}` : `${found.size}/${PAIRS} parejas`,
       });
       paint();
     }

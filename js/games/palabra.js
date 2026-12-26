@@ -1,8 +1,8 @@
-import { el, rngFrom, shuffle } from '../core.js';
+import { el, ignoreKeys, plural, rngFrom, shuffle } from '../core.js';
 import { PALABRAS } from '../data/palabras.js';
 
 const TRIES = 6;
-const ROWS = ['qwertyuiop', 'asdfghjklñ', 'zxcvbnm'];
+export const ROWS = ['qwertyuiop', 'asdfghjklñ', 'zxcvbnm'];
 const LABEL = { ok: 'en su sitio', near: 'en otro sitio', no: 'no está' };
 
 // Baraja fija recorrida día a día: ninguna palabra se repite hasta agotar la lista.
@@ -20,19 +20,26 @@ export function check(guess, word) {
   return out;
 }
 
+const demo = (word, marks) => `<div class="letters">${[...word].map((c, i) => `<span class="letter ${marks.split(' ')[i]}">${c}</span>`).join('')}</div>`;
+
 export default {
   id: 'palabra',
   name: 'Palabra oculta',
   flag: 'marco',
   desc: 'Encuentra la palabra en 6 intentos.',
-  help: 'Escribe una palabra de 5 letras y pulsa Enviar. Azul: la letra está en su sitio. Amarillo: está, pero en otro lugar. Gris: no está. Las tildes no cuentan.',
-  best: (n) => `${n} ${n === 1 ? 'intento' : 'intentos'}`,
+  tutorial: [
+    { text: 'Escribe una palabra de 5 letras y pulsa Enviar.', art: demo('barco', 'typed typed typed typed typed') },
+    { text: 'Azul: la B está en su sitio. Amarillo: la A está en la palabra, pero en otro lugar. Gris: el resto no está.', art: demo('barco', 'ok near no no no') },
+    { text: 'Usa lo que descubras para acertar en 6 intentos. Las tildes no cuentan.', art: demo('bella', 'ok ok ok ok ok') },
+  ],
+  best: (n) => plural(n, 'intento', 'intentos'),
 
   mount(root, ctx) {
     const word = wordFor(ctx.number);
     const guesses = ctx.progress?.guesses ?? [];
     let current = '';
     let done = !!ctx.result;
+    let fresh = -1; // fila recién enviada: se destapa con animación
 
     const cells = Array.from({ length: TRIES }, () =>
       Array.from({ length: 5 }, () => el('div', { class: 'letter', role: 'img', 'aria-label': 'vacía' })));
@@ -56,7 +63,7 @@ export default {
         row.forEach((cell, x) => {
           const ch = text[x] ?? '';
           cell.textContent = ch;
-          cell.className = `letter ${marks ? marks[x] : ch ? 'typed' : ''}`;
+          cell.className = `letter ${marks ? marks[x] : ch ? 'typed' : ''} ${y === fresh ? 'reveal-row' : ''}`;
           cell.setAttribute('aria-label', ch ? `${ch}${marks ? `, ${LABEL[marks[x]]}` : ''}` : 'vacía');
           if (marks && best[ch] !== 'ok' && !(best[ch] === 'near' && marks[x] === 'no')) best[ch] = marks[x];
         });
@@ -67,6 +74,7 @@ export default {
         keys[k].setAttribute('aria-label', `${k}, ${LABEL[state]}`);
       }
       keyboard.hidden = done;
+      fresh = -1;
     }
 
     function press(k) {
@@ -78,6 +86,7 @@ export default {
       else if (guesses.includes(current)) note.textContent = 'Esa palabra ya la has probado.';
       else {
         guesses.push(current);
+        fresh = guesses.length - 1;
         const won = current === word;
         current = '';
         ctx.save({ guesses });
@@ -97,7 +106,7 @@ export default {
     }
 
     function onKey(e) {
-      if (e.ctrlKey || e.metaKey || e.altKey || done) return;
+      if (done || ignoreKeys(e)) return;
       if (e.target.closest?.('a, summary, button:not(.key)')) return;
       const k = e.key === 'Enter' ? 'enter' : e.key === 'Backspace' ? 'back' : e.key.toLowerCase();
       if (!keys[k]) return;

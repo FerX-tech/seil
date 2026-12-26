@@ -1,4 +1,4 @@
-import { el, pick, shuffle } from '../core.js';
+import { el, pick, plural, shuffle } from '../core.js';
 
 const OPS = { '+': 'más', '−': 'menos', '×': 'por', '÷': 'entre' };
 
@@ -33,13 +33,19 @@ export function generate(rng) {
   }
 }
 
+const demo = (text) => `<div class="demo-pair">${text.split(' ').map((t) => (/\d/.test(t) ? `<span class="tile">${t}</span>` : `<b>${t}</b>`)).join('')}</div>`;
+
 export default {
   id: 'calculo',
   name: 'Cálculo del día',
   flag: 'cruz',
   desc: 'Llega al número combinando los demás.',
-  help: 'Toca un número, una operación y otro número. El resultado se queda en el tablero para seguir usándolo. No hace falta gastar todos. Solo valen resultados enteros y positivos. Si no llegas al objetivo, entrega lo más cercano que tengas.',
-  best: (n) => `${n} ${n === 1 ? 'paso' : 'pasos'}`,
+  tutorial: [
+    { text: 'Toca un número, una operación y otro número.', art: demo('25 × 4') },
+    { text: 'El resultado se queda en el tablero para seguir usándolo. Solo valen enteros positivos.', art: demo('100 + 7') },
+    { text: 'Llega al objetivo sin tener que gastar todos los números. Si no sale, entrega lo más cercano.', art: '<p class="target"><span>Objetivo</span><strong>107</strong></p>' },
+  ],
+  best: (n) => plural(n, 'paso', 'pasos'),
 
   mount(root, ctx) {
     const { numbers, target, steps } = generate(ctx.rng);
@@ -54,13 +60,14 @@ export default {
     }, o));
     const opRow = el('div', { class: 'ops' }, ops);
     const log = el('ol', { class: 'log' });
+    const near = el('p', { class: 'lives' });
     const undo = el('button', { type: 'button', class: 'btn', onclick: () => rewind(moves.slice(0, -1)) }, 'Deshacer');
     const reset = el('button', { type: 'button', class: 'btn', onclick: () => rewind([]) }, 'Reiniciar');
     const submit = el('button', { type: 'button', class: 'btn', onclick: give }, 'Entregar');
     const tools = el('div', { class: 'tools' }, undo, reset, submit);
     root.append(
       el('p', { class: 'target' }, el('span', {}, 'Objetivo'), el('strong', {}, String(target))),
-      el('div', { class: 'tiles' }, tiles), opRow, note, log, tools);
+      el('div', { class: 'tiles' }, tiles), opRow, note, near, log, tools);
 
     function replay() {
       const board = [...numbers];
@@ -87,6 +94,7 @@ export default {
       });
       ops.forEach((b) => b.setAttribute('aria-pressed', b.textContent === op));
       log.replaceChildren(...lines.map((l) => el('li', {}, l)));
+      near.textContent = moves.length && !done ? `Lo más cerca: ${closest()}, a ${Math.abs(closest() - target)}` : '';
       undo.disabled = reset.disabled = !moves.length;
       submit.textContent = confirming ? `¿Entregar ${closest()}?` : 'Entregar';
       submit.classList.toggle('danger', confirming);

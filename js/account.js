@@ -107,7 +107,7 @@ function signIn() {
     el('button', { type: 'button', class: 'btn big', onclick: () => run(cloud.google) }, 'Continuar con Google'),
     el('p', { class: 'or' }, 'o con tu correo'),
     form, status,
-    el('p', { class: 'hint' }, 'Guardamos tu correo y tus resultados, nada más. Puedes borrar la cuenta cuando quieras. También puedes jugar sin ella.'));
+    el('p', { class: 'hint' }, 'Guardamos tu correo, tus resultados y datos básicos de acceso. Al crear una cuenta confirmas que tienes 14 años o más. Lee la página de ', el('a', { href: '#/privacidad' }, 'privacidad'), '.'));
   const run = runner(status, box);
   form.addEventListener('submit', (e) => {
     e.preventDefault();

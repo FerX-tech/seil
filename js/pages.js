@@ -197,5 +197,5 @@ export function settings(main, refresh) {
         file, el('label', { for: 'restore', class: 'btn' }, 'Recuperar copia'),
         account.isSignedIn() ? null : wipe)),
     status,
-    el('p', { class: 'hint' }, `Seil ${VERSION}`));
+    el('p', { class: 'hint' }, `Seil ${VERSION}. `, el('a', { href: '#/privacidad' }, 'Privacidad')));
 }

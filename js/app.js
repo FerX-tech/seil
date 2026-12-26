@@ -6,6 +6,7 @@ import {
 } from './core.js';
 import { flagSVG } from './flags.js';
 import { home, progress, settings } from './pages.js';
+import { privacyPage } from './privacy.js';
 import { applyTheme, fx } from './settings.js';
 import { showTutorial } from './tutorial.js';
 
@@ -141,6 +142,7 @@ function render() {
   if (game) gamePage(game, shownDay, mode === 'libre');
   else if (page === 'estadisticas') progress(main, shownDay);
   else if (page === 'ajustes') settings(main, render);
+  else if (page === 'privacidad') privacyPage(main);
   else if (page === 'cuenta' && account.enabled) accountPage();
   else unmount = home(main, shownDay, shareButton('Compartir mi día', () => dayText(shownDay)));
   document.body.dataset.page = game ? 'game' : 'menu';

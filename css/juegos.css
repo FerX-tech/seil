@@ -1,0 +1,107 @@
+/* Juegos nuevos, tutorial y cuenta (1.1). La base está en style.css. */
+
+/* Conexiones */
+.links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: min(100%, 520px); }
+.link {
+  min-width: 0; min-height: 64px; padding: 4px 2px; display: grid; place-items: center;
+  background: var(--lona); border: 1px solid var(--linea); border-radius: var(--r);
+  font-size: clamp(.75rem, 3.5vw, 1rem); font-weight: 600; line-height: 1.15; cursor: pointer;
+}
+.link.on { background: var(--azul); border-color: var(--azul); color: #fff; box-shadow: 0 3px 0 var(--azul-canto); }
+.groups { display: grid; gap: 8px; width: min(100%, 520px); }
+.groups:empty { display: none; }
+.group { display: grid; justify-items: center; padding: 12px; border-radius: var(--r); text-align: center; color: #fff; width: 100%; }
+.g0 { background: #0f4c9e; }
+.g1 { background: #ffcb1f; color: #0b2239; }
+.g2 { background: #b3221d; }
+.g3 { background: #0b2239; box-shadow: inset 0 0 0 1px var(--linea); }
+.lives { color: var(--suave); }
+
+/* Anagrama */
+.clue { font-size: 1.25rem; text-align: center; text-wrap: balance; }
+.slots, .tray { display: flex; justify-content: center; gap: 5px; width: min(100%, 520px); }
+.slot, .tray .key {
+  flex: 1 1 0; min-width: 0; max-width: 48px; height: 56px; padding: 0; display: grid; place-items: center;
+  border: 2px solid var(--linea); border-radius: 4px; background: var(--lona);
+  font-size: 1.375rem; font-weight: 700; text-transform: uppercase;
+}
+span.slot:not(.typed, .ok) { background: none; border-style: dashed; }
+button.slot { cursor: pointer; border-color: var(--suave); }
+.slot.ok { background: var(--azul); border-color: var(--azul); }
+.tray .key:disabled { opacity: .25; box-shadow: none; }
+.solved { list-style: none; margin: 0; padding: 0; width: min(100%, 520px); }
+.solved li { padding: 10px 0; border-bottom: 1px solid var(--linea); color: var(--suave); }
+.solved strong { color: var(--tinta); text-transform: capitalize; margin-right: 6px; }
+
+/* Nonograma */
+.nono { display: grid; grid-template-columns: auto repeat(8, 1fr); width: min(100%, 420px); }
+.clue-col, .clue-row { display: flex; font-size: .9375rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.clue-col { flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 6px; }
+.clue-row { gap: 6px; align-items: center; justify-content: flex-end; padding-right: 8px; }
+.ready { opacity: .4; }
+.px {
+  display: block; aspect-ratio: 1; min-width: 0; padding: 0; cursor: pointer;
+  background: var(--lona); border: 1px solid var(--linea); border-radius: 0;
+}
+.nono .px { margin: 0 -1px -1px 0; }
+.px.fill { background: var(--azul); }
+.px.mark {
+  background:
+    linear-gradient(45deg, transparent 46%, var(--gris) 46% 54%, transparent 54%),
+    linear-gradient(-45deg, transparent 46%, var(--gris) 46% 54%, transparent 54%), var(--lona);
+}
+.nono .px:focus-visible { position: relative; z-index: 1; }
+.finished .px { cursor: default; }
+.finished .px.fill { border-color: var(--azul); }
+
+/* Luces */
+.lights { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: min(100%, 360px); }
+.light {
+  aspect-ratio: 1; padding: 0; cursor: pointer; border-radius: var(--r);
+  background: #0b2239; border: 2px solid #31506b; transition: background-color .15s;
+}
+.light.on { background: #ffcb1f; border-color: #e0ab00; }
+.light:active:not(:disabled) { transform: scale(.94); }
+.light.tap { box-shadow: 0 0 0 3px var(--azul-texto); }
+.lights.small { grid-template-columns: repeat(3, 1fr); gap: 5px; width: 108px; }
+
+/* Tutorial */
+.tutorial {
+  width: min(calc(100vw - 32px), 420px); padding: 16px 20px 20px; border: 1px solid var(--linea); border-radius: 10px;
+  background: var(--agua); color: var(--tinta);
+}
+.tutorial::backdrop { background: rgb(4 14 26 / .6); }
+.tutorial-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tutorial-head .btn { margin-right: -14px; }
+.step-art { display: grid; place-items: center; align-content: center; gap: 10px; min-height: 150px; padding: 12px 0; }
+.step-art * { pointer-events: none; }
+.step-text { min-height: 6em; font-size: 1.0625rem; }
+.tutorial-foot { display: flex; align-items: center; gap: 10px; }
+.step-count { margin-right: auto; color: var(--suave); }
+.step-art .letters { width: 270px; }
+.step-art .links, .step-art .cards { width: 100%; }
+.step-art .rope { width: 220px; margin: 0; }
+.step-art .demo-grid { width: calc(var(--cols) * 46px); }
+.demo-pair { display: flex; align-items: center; gap: 14px; font-size: 1.5rem; }
+.demo-pair .tile { min-width: 68px; padding: 0 12px; display: grid; place-items: center; }
+.demo-line { display: flex; align-items: center; font-size: 1.25rem; }
+.demo-line b { margin-right: 12px; }
+.demo-line .px { width: 36px; margin-right: -1px; }
+.demo-flags { display: flex; gap: 10px; }
+.demo-flags svg { width: 60px; height: 60px; border: 1px solid var(--linea); border-radius: 4px; }
+
+/* Cuenta */
+.account { display: grid; gap: 16px; max-width: 420px; }
+.form { display: grid; gap: 6px; }
+.form .tools { margin-top: 10px; }
+.form .quiet { justify-self: start; padding-left: 0; }
+.form label { font-weight: 600; margin-top: 6px; }
+.form input {
+  min-height: 48px; width: 100%; padding: 8px 12px; font: inherit; color: var(--tinta);
+  background: var(--lona); border: 2px solid var(--linea); border-radius: var(--r);
+}
+.or { color: var(--suave); text-align: center; }
+.form-status:empty { display: none; }
+.form-status.error { color: var(--rojo); }
+.account .hint { margin-top: 0; font-size: .9375rem; }
+.account strong { overflow-wrap: anywhere; }

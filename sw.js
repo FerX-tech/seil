@@ -1,11 +1,12 @@
 // Primero la red, para tener siempre la última versión; si no hay conexión, la copia guardada.
 // Al añadir archivos: inclúyelos en FILES y sube el número de CACHE.
-const CACHE = 'seil-beta-1.2.1';
+const CACHE = 'seil-beta-2.0';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/juegos.css',
   './css/menu.css',
   './css/style.css',
+  './css/world.css',
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -42,8 +43,11 @@ const FILES = [
   './js/games/trivia.js',
   './js/pages.js',
   './js/privacy.js',
+  './js/scene.js',
   './js/settings.js',
+  './js/storm.js',
   './js/tutorial.js',
+  './js/voyage.js',
 ];
 
 self.addEventListener('install', (e) => {

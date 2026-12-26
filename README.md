@@ -2,7 +2,18 @@
 
 Retos cortos nuevos cada día, iguales para todo el mundo. Web instalable, en español, sin servidor ni dependencias.
 
-**Versión:** BETA 1.2
+**Versión:** BETA 2.0
+
+## La travesía
+
+Desde la 2.0, Seil es un viaje por mar:
+
+- **Millas:** 10 por cada reto superado y 4 por cada reto jugado; 15 más por completar el rumbo del día, y viento a favor según la racha (hasta 10).
+- **Puertos:** 12 puertos que abren barcos, colores de casco y banderas para la vela, en el **astillero**.
+- **Islas:** cada juego es una isla; su bandera se iza al superar el reto.
+- **Tormenta:** olas de juegos al azar contra la marea, con 3 salvavidas.
+
+Las millas se calculan a partir de los resultados, así que quien ya jugaba conserva todo su camino.
 
 ## Juegos
 

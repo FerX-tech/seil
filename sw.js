@@ -1,6 +1,6 @@
 // Primero la red, para tener siempre la última versión; si no hay conexión, la copia guardada.
 // Al añadir archivos: inclúyelos en FILES y sube el número de CACHE.
-const CACHE = 'seil-beta-1.2';
+const CACHE = 'seil-beta-1.2.1';
 const FILES = [
   './', './index.html', './manifest.webmanifest',
   './css/juegos.css',
@@ -41,6 +41,7 @@ const FILES = [
   './js/games/sudoku.js',
   './js/games/trivia.js',
   './js/pages.js',
+  './js/privacy.js',
   './js/settings.js',
   './js/tutorial.js',
 ];
